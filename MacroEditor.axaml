@@ -1,0 +1,205 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:MacroApp"
+        x:Class="MacroApp.MacroEditor"
+        x:DataType="local:MacroEditorViewModel"
+        Title="Edit Macro"
+        Background="#11111b"
+        Foreground="#cdd6f4"
+        Width="700" Height="750"
+        WindowStartupLocation="CenterOwner">
+
+    <Window.Styles>
+        <!-- Modern ScrollViewer for ListBox -->
+        <Style Selector="ListBox">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+        </Style>
+        <Style Selector="ListBoxItem">
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Margin" Value="0,0,0,10"/>
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+        <Style Selector="ListBoxItem:selected /template/ ContentPresenter">
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+
+        <!-- Modern CheckBox styled as a Toggle Pill -->
+        <Style Selector="CheckBox.ModifierPill">
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border x:Name="PillBorder" 
+                            Background="#313244" 
+                            CornerRadius="6" 
+                            Padding="12,6"
+                            Cursor="Hand"
+                            BorderBrush="#45475a"
+                            BorderThickness="1">
+                        <TextBlock Text="{TemplateBinding Content}" 
+                                   Foreground="#a6adc8" 
+                                   FontSize="11" 
+                                   FontWeight="Bold"
+                                   HorizontalAlignment="Center" 
+                                   VerticalAlignment="Center"/>
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="CheckBox.ModifierPill:checked /template/ Border#PillBorder">
+            <Setter Property="Background" Value="#89b4fa"/>
+            <Setter Property="BorderBrush" Value="#b4befe"/>
+        </Style>
+        <Style Selector="CheckBox.ModifierPill:checked /template/ TextBlock">
+            <Setter Property="Foreground" Value="#11111b"/>
+        </Style>
+        <Style Selector="CheckBox.ModifierPill:pointerover /template/ Border#PillBorder">
+            <Setter Property="BorderBrush" Value="#89b4fa"/>
+        </Style>
+
+        <!-- Modern TextBox -->
+        <Style Selector="TextBox.ModernInput">
+            <Setter Property="Background" Value="#11111b"/>
+            <Setter Property="Foreground" Value="#cdd6f4"/>
+            <Setter Property="BorderBrush" Value="#45475a"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="Padding" Value="10,8"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+        </Style>
+        <Style Selector="TextBox.ModernInput:focus">
+            <Setter Property="BorderBrush" Value="#89b4fa"/>
+        </Style>
+    </Window.Styles>
+
+    <Grid RowDefinitions="Auto,*,Auto">
+        
+        <!-- Header -->
+        <Border Grid.Row="0" Background="#181825" BorderBrush="#313244" BorderThickness="0,0,0,1" Padding="25,20">
+            <StackPanel Spacing="5">
+                <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                    <TextBlock Text="⚙️" FontSize="22"/>
+                    <TextBlock Text="{Binding KeyName}" FontSize="20" FontWeight="Bold" Foreground="#cdd6f4"/>
+                </StackPanel>
+                <TextBlock Text="Configure hardware display icon and sequence steps" FontSize="12" Foreground="#6c7086"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Content Area -->
+        <ScrollViewer Grid.Row="1" Padding="25,20">
+            <StackPanel Spacing="20">
+                
+                <!-- Smart Button Icon Section -->
+                <Border Background="#1e1e2e" BorderBrush="#313244" BorderThickness="1" CornerRadius="10" Padding="15">
+                    <Grid ColumnDefinitions="80,*">
+                        <!-- Image Preview -->
+                        <Border Grid.Column="0" Width="72" Height="72" Background="#11111b" BorderBrush="#45475a" BorderThickness="1" CornerRadius="8" ClipToBounds="True">
+                            <Panel>
+                                <TextBlock Text="🖼️" FontSize="24" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#313244" IsVisible="{Binding IconPreview, Converter={x:Static ObjectConverters.IsNull}}"/>
+                                <Image Source="{Binding IconPreview}" Stretch="UniformToFill"/>
+                            </Panel>
+                        </Border>
+                        
+                        <!-- Upload Controls -->
+                        <StackPanel Grid.Column="1" Margin="20,0,0,0" VerticalAlignment="Center" Spacing="6">
+                            <TextBlock Text="Smart Button Icon" FontSize="14" FontWeight="Bold" Foreground="#cdd6f4"/>
+                            <TextBlock Text="Select a square 72x72 image for the LCD screen." FontSize="11" Foreground="#6c7086"/>
+                            <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,5,0,0">
+                                <Button Content="Browse Image..." Click="OnUploadIconClicked" Background="#313244" Foreground="#cdd6f4" Padding="12,6" CornerRadius="6" FontSize="11" FontWeight="Bold" Cursor="Hand"/>
+                                <TextBlock Text="{Binding UploadStatus}" VerticalAlignment="Center" FontSize="11" FontWeight="Bold" Foreground="{Binding UploadStatusColor}"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- Sequence Steps Header -->
+                <Grid ColumnDefinitions="*,Auto" Margin="0,10,0,0">
+                    <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Bottom">
+                        <TextBlock Text="KEY SEQUENCE" FontSize="11" FontWeight="Bold" Foreground="#a6adc8" LetterSpacing="1"/>
+                        <TextBlock Text="Executes from top to bottom." FontSize="10" Foreground="#6c7086"/>
+                    </StackPanel>
+                    <Button Grid.Column="1" Content="+ Add Step" Command="{Binding AddShortcut}" Background="#a6e3a1" Foreground="#11111b" Padding="12,6" CornerRadius="6" FontSize="11" FontWeight="Bold" Cursor="Hand"/>
+                </Grid>
+
+                <!-- Sequence List -->
+                <ListBox ItemsSource="{Binding Shortcuts}">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <!-- Step Card -->
+                            <Border Background="#1e1e2e" BorderBrush="#313244" BorderThickness="1" CornerRadius="10" Padding="15">
+                                <Grid ColumnDefinitions="Auto,*,Auto">
+                                    
+                                    <!-- Step Badge -->
+                                    <Border Grid.Column="0" Background="#313244" CornerRadius="12" Padding="10,4" VerticalAlignment="Top" Margin="0,0,15,0">
+                                        <TextBlock Text="{Binding SequenceDisplay}" Foreground="#cdd6f4" FontSize="10" FontWeight="Bold"/>
+                                    </Border>
+
+                                    <!-- Step Inputs -->
+                                    <StackPanel Grid.Column="1" Spacing="12">
+                                        <!-- Modifiers Row -->
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <CheckBox Classes="ModifierPill" Content="Ctrl" IsChecked="{Binding Ctrl}"/>
+                                            <CheckBox Classes="ModifierPill" Content="Alt" IsChecked="{Binding Alt}"/>
+                                            <CheckBox Classes="ModifierPill" Content="Shift" IsChecked="{Binding Shift}"/>
+                                            <CheckBox Classes="ModifierPill" Content="Win" IsChecked="{Binding Win}"/>
+                                        </StackPanel>
+                                        
+                                        <!-- Key and Delay Row -->
+                                        <Grid ColumnDefinitions="*,Auto,100" Margin="0,0,10,0">
+<TextBox Grid.Column="0" Text="{Binding KeyName}" Watermark="Press any key..." KeyDown="OnShortcutKeyDown" Classes="ModernInput" Margin="0,0,15,0"/>                                            
+                                            <TextBlock Grid.Column="1" Text="Wait Time:" Foreground="#6c7086" FontSize="11" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                            <Grid Grid.Column="2">
+                                                <TextBox Text="{Binding DelayMs}" Watermark="0" Classes="ModernInput" Padding="10,8,30,8" TextAlignment="Right"/>
+                                                <TextBlock Text="ms" Foreground="#6c7086" FontSize="11" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,10,0" IsHitTestVisible="False"/>
+                                            </Grid>
+                                        </Grid>
+                                    </StackPanel>
+
+                                    <!-- Delete Button -->
+                                    <Button Grid.Column="2" Content="🗑️" 
+                                            Command="{Binding $parent[Window].((local:MacroEditorViewModel)DataContext).RemoveShortcut}" 
+                                            CommandParameter="{Binding}" 
+                                            Background="Transparent" 
+                                            Foreground="#f38ba8" 
+                                            Padding="8" 
+                                            CornerRadius="6" 
+                                            FontSize="14" 
+                                            VerticalAlignment="Center"
+                                            Cursor="Hand"
+                                            ToolTip.Tip="Remove Step"/>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+
+                <TextBlock Text="Sequence is empty. Add a step to get started." 
+                           Foreground="#45475a" FontSize="12" FontStyle="Italic" HorizontalAlignment="Center" Margin="0,20"
+                           IsVisible="{Binding Shortcuts.Count, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Footer Actions -->
+        <Border Grid.Row="2" Background="#181825" BorderBrush="#313244" BorderThickness="0,1,0,0" Padding="25,15">
+            <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Right">
+                <Button Content="🧪 Test Macro" 
+                        Command="{Binding TestMacro}" 
+                        Background="#fab387" 
+                        Foreground="#11111b" 
+                        Padding="16,8" 
+                        CornerRadius="6" 
+                        FontWeight="Bold"
+                        Cursor="Hand"/>
+                
+                <Button Content="Save &amp; Close" 
+                        Click="OnCloseClicked" 
+                        Background="#89b4fa" 
+                        Foreground="#11111b" 
+                        Padding="24,8" 
+                        CornerRadius="6" 
+                        FontWeight="Bold" 
+                        Cursor="Hand"/>
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>

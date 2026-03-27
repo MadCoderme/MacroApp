@@ -1,0 +1,128 @@
+{
+  "KeyMacros": {
+    "M1": {
+      "Actions": [
+        {
+          "Modifiers": [
+            "Control"
+          ],
+          "Key": "N",
+          "DelayMs": 0
+        },
+        {
+          "Modifiers": [],
+          "Key": "A",
+          "DelayMs": 500
+        },
+        {
+          "Modifiers": [],
+          "Key": "Enter",
+          "DelayMs": 0
+        }
+      ],
+      "IconPath": null
+    },
+    "M2": {
+      "Actions": [
+        {
+          "Modifiers": [
+            "Alt"
+          ],
+          "Key": "k",
+          "DelayMs": 0
+        }
+      ],
+      "IconPath": null
+    },
+    "M3": {
+      "Actions": [],
+      "IconPath": null
+    },
+    "M4": {
+      "Actions": [],
+      "IconPath": null
+    },
+    "M5": {
+      "Actions": [
+        {
+          "Modifiers": [
+            "Control"
+          ],
+          "Key": "N",
+          "DelayMs": 100
+        },
+        {
+          "Modifiers": [],
+          "Key": "A",
+          "DelayMs": 0
+        },
+        {
+          "Modifiers": [
+            "Control"
+          ],
+          "Key": "S",
+          "DelayMs": 0
+        }
+      ],
+      "IconPath": "C:\\Users\\youca\\OneDrive\\Pictures\\IMG_1211.JPG"
+    },
+    "M6": {
+      "Actions": [],
+      "IconPath": null
+    },
+    "M7": {
+      "Actions": [],
+      "IconPath": null
+    },
+    "M8": {
+      "Actions": [],
+      "IconPath": null
+    },
+    "M9": {
+      "Actions": [],
+      "IconPath": null
+    },
+    "M10": {
+      "Actions": [],
+      "IconPath": null
+    },
+    "M11": {
+      "Actions": [],
+      "IconPath": null
+    },
+    "M12": {
+      "Actions": [],
+      "IconPath": null
+    },
+    "M13": {
+      "Actions": [],
+      "IconPath": null
+    },
+    "M14": {
+      "Actions": [],
+      "IconPath": null
+    },
+    "M15": {
+      "Actions": [],
+      "IconPath": null
+    },
+    "M16": {
+      "Actions": [],
+      "IconPath": null
+    }
+  },
+  "AppProfiles": {
+    "new_app.exe": {
+      "AppName": "new_app.exe",
+      "AppDisplayName": "New Application",
+      "KeyMacros": {}
+    }
+  },
+  "HIDMapping": {
+    "KeyCodeToMacroName": {
+      "35": "M5"
+    },
+    "Enabled": true,
+    "DeviceNameFilter": null
+  }
+}

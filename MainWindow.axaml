@@ -1,0 +1,175 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:MacroApp"
+        x:Class="MacroApp.MainWindow"
+        x:DataType="local:MainViewModel"
+        Title="MacroPad Configurator"
+        Background="#121212"
+        Foreground="#ffffff"
+        Width="1100" Height="750"
+        WindowStartupLocation="CenterScreen">
+
+    <Window.Styles>
+        <!-- Modern Transparent Tab Item Style -->
+        <Style Selector="ListBoxItem.ProfileTab">
+            <Setter Property="Padding" Value="12,10"/>
+            <Setter Property="Margin" Value="0,2"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+        <Style Selector="ListBoxItem.ProfileTab:pointerover">
+            <Setter Property="Background" Value="#1f1f1f"/>
+        </Style>
+        <Style Selector="ListBoxItem.ProfileTab:selected">
+            <Setter Property="Background" Value="#2a2a3a"/>
+            <Setter Property="BorderBrush" Value="#89b4fa"/>
+            <Setter Property="BorderThickness" Value="1"/>
+        </Style>
+
+        <!-- Modern Image Button Style -->
+        <Style Selector="Button.MacroKey">
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Margin" Value="10"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="ClipToBounds" Value="True"/>
+            <Setter Property="Background" Value="#1e1e2e"/>
+            <Setter Property="BorderBrush" Value="#313244"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="VerticalAlignment" Value="Stretch"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button.MacroKey:pointerover">
+            <Setter Property="BorderBrush" Value="#89b4fa"/>
+            <Setter Property="BorderThickness" Value="2"/>
+        </Style>
+        <Style Selector="Button.MacroKey:pressed">
+            <Setter Property="Opacity" Value="0.8"/>
+            <Setter Property="BorderBrush" Value="#cba6f7"/>
+        </Style>
+    </Window.Styles>
+
+    <Grid ColumnDefinitions="280,*" RowDefinitions="60,*">
+        
+        <!-- Top Header Area -->
+        <Border Grid.Row="0" Grid.ColumnSpan="2" Background="#181825" BorderBrush="#313244" BorderThickness="0,0,0,1" Padding="20,0">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+                <!-- Branding -->
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Spacing="12">
+                    <TextBlock Text="⌨️" FontSize="26" VerticalAlignment="Center"/>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="MACROPAD" FontSize="16" FontWeight="Bold" Foreground="#cdd6f4" LetterSpacing="2"/>
+                        <TextBlock Text="CONFIGURATOR" FontSize="10" Foreground="#6c7086" FontWeight="Bold" LetterSpacing="1"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Service Status (Center) -->
+                <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8">
+                    <Ellipse Width="10" Height="10" Fill="{Binding StatusColor}"/>
+                    <TextBlock Text="{Binding ServiceStatusMessage}" FontSize="12" Foreground="#a6adc8" FontWeight="Bold"/>
+                    <TextBlock Text="|" Foreground="#45475a" Margin="5,0"/>
+                    <TextBlock Text="Active:" FontSize="12" Foreground="#6c7086"/>
+                    <TextBlock Text="{Binding ActiveAppName}" FontSize="12" Foreground="#89b4fa" FontWeight="Bold"/>
+                </StackPanel>
+
+                <!-- Top Right Controls -->
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                    <Button Content="▶ Start" Command="{Binding StartServiceCommand}" Background="#a6e3a1" Foreground="#11111b" FontWeight="Bold" CornerRadius="6" Padding="12,6"/>
+                    <Button Content="⏹ Stop" Command="{Binding StopServiceCommand}" Background="#f38ba8" Foreground="#11111b" FontWeight="Bold" CornerRadius="6" Padding="12,6"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Left Sidebar (Profile Tabs) -->
+        <Border Grid.Row="1" Grid.Column="0" Background="#11111b" BorderBrush="#313244" BorderThickness="0,0,1,0" Padding="15">
+            <Grid RowDefinitions="Auto,*,Auto">
+                
+                <TextBlock Grid.Row="0" Text="PROFILES" FontSize="11" FontWeight="Bold" Foreground="#6c7086" Margin="5,0,0,10" LetterSpacing="1"/>
+                
+                <!-- Profiles List -->
+                <ListBox Grid.Row="1" ItemsSource="{Binding Profiles}" SelectedItem="{Binding SelectedProfile}" Background="Transparent" BorderThickness="0">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2">
+                                    <TextBlock Text="{Binding DisplayName}" FontWeight="Bold" Foreground="#cdd6f4" FontSize="14"/>
+                                    <TextBlock Text="{Binding ProcessName}" FontSize="11" Foreground="#89b4fa" IsVisible="{Binding !IsGlobal}"/>
+                                    <TextBlock Text="Default bindings" FontSize="11" Foreground="#a6e3a1" IsVisible="{Binding IsGlobal}"/>
+                                </StackPanel>
+                                <Button Grid.Column="1" Content="✕" Command="{Binding $parent[Window].((local:MainViewModel)DataContext).RemoveProfileCommand}" CommandParameter="{Binding}" Background="Transparent" Foreground="#f38ba8" IsVisible="{Binding !IsGlobal}" FontSize="10" Padding="8" CornerRadius="4"/>
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                    <ListBox.ItemContainerTheme>
+                        <ControlTheme TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+                            <Setter Property="Padding" Value="12,10"/>
+                            <Setter Property="Margin" Value="0,2"/>
+                            <Setter Property="CornerRadius" Value="8"/>
+                        </ControlTheme>
+                    </ListBox.ItemContainerTheme>
+                </ListBox>
+
+                <!-- Add New Profile Section -->
+                <StackPanel Grid.Row="2" Spacing="8" Margin="0,15,0,0">
+                    <Border Height="1" Background="#313244" Margin="0,0,0,10"/>
+                    <TextBlock Text="ADD APP PROFILE" FontSize="11" FontWeight="Bold" Foreground="#6c7086" LetterSpacing="1"/>
+                    <ComboBox ItemsSource="{Binding RunningApps}" SelectedItem="{Binding SelectedRunningApp}" PlaceholderText="Pick a running app..." HorizontalAlignment="Stretch" Background="#1e1e2e" Foreground="#cdd6f4" CornerRadius="6" BorderBrush="#313244"/>
+                    <Button Content="📁 Browse for .exe" Click="OnBrowseAppClicked" Background="#313244" Foreground="#cdd6f4" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" CornerRadius="6" Padding="8"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Main Content Area (6 Buttons) -->
+        <Border Grid.Row="1" Grid.Column="1" Background="#1e1e2e" Padding="40">
+            <Grid RowDefinitions="Auto,*">
+                
+                <!-- Profile Header -->
+                <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,30">
+                    <StackPanel Spacing="5">
+                        <TextBlock Text="{Binding SelectedProfile.DisplayName}" FontSize="28" FontWeight="Bold" Foreground="#cdd6f4"/>
+                        <StackPanel Orientation="Horizontal" Spacing="5">
+                            <TextBlock Text="Target Executable:" FontSize="13" Foreground="#a6adc8"/>
+                            <TextBlock Text="{Binding SelectedProfile.ProcessName}" FontSize="13" Foreground="#a6e3a1" FontWeight="Bold"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+
+                <!-- 6 Buttons Grid (2 Rows, 3 Columns) -->
+                <ItemsControl Grid.Row="1" ItemsSource="{Binding SelectedProfile.KeyBindings}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Rows="2" Columns="3"/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <!-- The Macro Key Button -->
+                            <Button Classes="MacroKey" Click="OnKeyClicked">
+                                <Grid>
+                                    <!-- Background Image -->
+                                    <Image Source="{Binding IconBitmap}" Stretch="UniformToFill" />
+                                    
+                                    <!-- Dark Gradient/Overlay to ensure text is readable -->
+                                    <Border Background="#B3000000" IsVisible="{Binding HasImage}" />
+                                    <Border Background="Transparent" IsVisible="{Binding !HasImage}" />
+
+                                    <!-- Key Content -->
+                                    <StackPanel VerticalAlignment="Bottom" HorizontalAlignment="Left" Margin="15">
+                                        <Border Background="#89b4fa" CornerRadius="4" Padding="6,2" HorizontalAlignment="Left" Margin="0,0,0,8">
+                                            <TextBlock Text="{Binding KeyName}" FontSize="11" Foreground="#11111b" FontWeight="Bold"/>
+                                        </Border>
+                                        <TextBlock Text="{Binding MacroDisplay}" FontSize="15" Foreground="{Binding TextColor}" FontWeight="Bold" TextWrapping="Wrap"/>
+                                    </StackPanel>
+
+                                    <!-- Placeholder Icon if no image -->
+                                    <TextBlock Text="➕" FontSize="30" Foreground="#313244" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding !HasImage}"/>
+                                </Grid>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+            </Grid>
+        </Border>
+    </Grid>
+</Window>
